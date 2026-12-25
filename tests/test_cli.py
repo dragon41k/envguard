@@ -33,7 +33,10 @@ class TestCLI(unittest.TestCase):
             )
 
             # Fix missing key, only warning remains
-            (root / ".env").write_text("DB_URL=postgres://localhost/db\nUNUSED=1\n", encoding="utf-8")
+            (root / ".env").write_text(
+                "DB_URL=postgres://localhost/db\nUNUSED=1\n",
+                encoding="utf-8",
+            )
             buf2 = io.StringIO()
             with redirect_stdout(buf2):
                 code_warn = main(["check", str(root), "--no-color"])
@@ -47,7 +50,10 @@ class TestCLI(unittest.TestCase):
     def test_sync_and_scan_commands(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "main.py").write_text('import os\nos.getenv("SERVICE_PORT")\n', encoding="utf-8")
+            (root / "main.py").write_text(
+                'import os\nos.getenv("SERVICE_PORT")\n',
+                encoding="utf-8",
+            )
             (root / ".env").write_text("SERVICE_PORT=9000\n", encoding="utf-8")
 
             buf_scan = io.StringIO()

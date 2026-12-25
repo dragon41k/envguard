@@ -73,7 +73,10 @@ _KNOWN_SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("Slack token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b")),
     ("Google API key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
     ("PEM private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
-    ("JWT token", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
+    (
+        "JWT token",
+        re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
+    ),
 )
 
 _DB_URL_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*://[^:/\s]+:([^@/\s]+)@[^/\s]+")
@@ -119,7 +122,11 @@ def looks_like_secret(key: str, value: str) -> str | None:
     db_match = _DB_URL_RE.match(stripped)
     if db_match:
         password = db_match.group(1)
-        if not is_placeholder(password) and password.lower() not in {"postgres", "password", "pass"}:
+        if not is_placeholder(password) and password.lower() not in {
+            "postgres",
+            "password",
+            "pass",
+        }:
             return "URL with embedded password"
 
     if is_sensitive_key(key) and len(stripped) >= 16 and shannon_entropy(stripped) >= 3.5:
